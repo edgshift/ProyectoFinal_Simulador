@@ -38,6 +38,8 @@ namespace SimuladorDeTiempos.Services
                     "El recorrido debe contener exactamente tres tramos.");
         }
 
+
+        //Permite que unificar los datos oobtenidos en la SimulacionParala
         internal static ResultadoEntrega CrearResultado(
             Escenarios escenario,
             IReadOnlyList<Tramo> tramos)

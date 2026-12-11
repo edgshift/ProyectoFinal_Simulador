@@ -59,5 +59,20 @@ namespace SimuladorDeTiempos.Conditions
             if (tiempo > 45 * 60)
                 EntregasMas45Minutos++;
         }
+
+
+        //Permite combinar las estadisticas obtenidas en la SimulacionParalela
+        public void Combinar(Estadisticas otra)
+        {
+            if (otra.CantidadEntregas == 0)
+                return;
+
+            CantidadEntregas += otra.CantidadEntregas;
+            SumaTotalSegundos += otra.SumaTotalSegundos;
+            TiempoMinimo = Math.Min(TiempoMinimo, otra.TiempoMinimo);
+            TiempoMaximo = Math.Max(TiempoMaximo, otra.TiempoMaximo);
+            EntregasHasta30Minutos += otra.EntregasHasta30Minutos;
+            EntregasMas45Minutos += otra.EntregasMas45Minutos;
+        }
     }
 }
