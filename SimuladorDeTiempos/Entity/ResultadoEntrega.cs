@@ -1,4 +1,4 @@
-namespace SimuladorEntregas.Entity
+namespace SimuladorDeTiempos.Entity
 {
     public class ResultadoEntrega
     {
