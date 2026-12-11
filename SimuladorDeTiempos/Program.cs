@@ -44,6 +44,10 @@ namespace SimuladorDeTiempos
             Console.WriteLine(
                 $"\nCantidad de simulaciones: {simulaciones:N0}");
 
+            string? procesador = Environment.GetEnvironmentVariable("PROCESSOR_IDENTIFIER");
+            Console.WriteLine(
+                $"{procesador ?? "Procesador desconocido"}"); // Registrar el nombre del procesador
+
             Console.WriteLine(
                 $"Núcleos lógicos: {Environment.ProcessorCount}");
 
