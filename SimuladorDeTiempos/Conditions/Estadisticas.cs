@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SimuladorEntregas.Entity;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -41,6 +42,22 @@ namespace SimuladorDeTiempos.Conditions
 
             return (double)EntregasMas45Minutos
                 / CantidadEntregas * 100;
+        }
+
+
+        public void Agregar(ResultadoEntrega resultado)
+        {
+            int tiempo = resultado.TiempoTotal;
+            CantidadEntregas++;
+            SumaTotalSegundos += tiempo;
+            TiempoMinimo = Math.Min(TiempoMinimo, tiempo);
+            TiempoMaximo = Math.Max(TiempoMaximo, tiempo);
+
+            if (tiempo <= 30 * 60)
+                EntregasHasta30Minutos++;
+
+            if (tiempo > 45 * 60)
+                EntregasMas45Minutos++;
         }
     }
 }
