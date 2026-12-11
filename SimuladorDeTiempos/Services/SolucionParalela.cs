@@ -8,21 +8,24 @@ namespace SimuladorDeTiempos.Services
 {
     public static class SolucionParalela
     {
-        public static ResultadoEjecucion Ejecutar(
+
+        public static Resultados_Ejecucion Ejecutar(
         IReadOnlyList<Escenarios> escenarios,
         IReadOnlyList<Tramo> tramos)
         {
+
             SolucionSecuencial.ValidarTramos(tramos);
 
             var resultados = new ResultadoEntrega[escenarios.Count];
             var estadisticasFinales = new Estadisticas();
             object bloqueo = new();
 
+
             Parallel.For(
                 0,
                 escenarios.Count,
                 () => new Estadisticas(),
-                (i, estado, estadisticasLocales) =>
+                (i, estado,estadisticasLocales) =>
                 {
 
 
@@ -44,7 +47,7 @@ namespace SimuladorDeTiempos.Services
                     }
                 });
 
-            return new ResultadoEjecucion
+            return new Resultados_Ejecucion
             {
                 Entregas = resultados,
                 Estadisticas = estadisticasFinales

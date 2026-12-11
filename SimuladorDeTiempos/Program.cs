@@ -7,13 +7,13 @@ using System.Diagnostics;
 
 namespace SimuladorDeTiempos
 {
-    internal class Program
+    internal class Program 
     {
 
         //Cantidad de simulaciones. 
-        const int simulaciones = 1000;
+        const int simulaciones = 1000000;
 
-        static void Main(string[] args)
+        static void Main(string[] args) 
         {
             // Tiempos base de cada tramo (segundos)
             const int T1_Tb = 480;
@@ -44,6 +44,8 @@ namespace SimuladorDeTiempos
             Console.WriteLine(
                 $"\nCantidad de simulaciones: {simulaciones:N0}");
 
+            Console.WriteLine(
+                $"Núcleos lógicos: {Environment.ProcessorCount}");
 
             // Ejecutar una única prueba con la cantidad establecida.
             EjecutarPrueba(simulaciones, tramos);
@@ -53,8 +55,8 @@ namespace SimuladorDeTiempos
         }
 
         private static void EjecutarPrueba(
-        int cantidad,
-        Tramo[] tramos)
+            int cantidad,
+            Tramo[] tramos)
         {
             Console.WriteLine("\n------------------------------------------");
             Console.WriteLine($"SIMULACIONES: {cantidad:N0}");
@@ -70,12 +72,25 @@ namespace SimuladorDeTiempos
             var calentamientoSecuencial =
                 SolucionSecuencial.Ejecutar(escenarios, tramos);
 
+            var calentamientoParalelo =
+                SolucionParalela.Ejecutar(escenarios, tramos);
+
+
+            if (!CompararResultados(
+                calentamientoSecuencial,
+                calentamientoParalelo))
+            {
+                throw new InvalidOperationException(
+                    "Los resultados del calentamiento no coinciden.");
+            }
+
             Console.WriteLine("Calentamiento completado.");
 
-            var tiemposSecuenciales = new List<double>();
             var tiemposParalelos = new List<double>();
+            var tiemposSecuenciales = new List<double>();
 
             Resultados_Ejecucion? resultadoSecuencial = null;
+            Resultados_Ejecucion? resultadoParalelo = null;
 
             var reloj = new Stopwatch();
 
@@ -97,6 +112,9 @@ namespace SimuladorDeTiempos
 
                     reloj.Restart();
 
+                    resultadoParalelo =
+                        SolucionParalela.Ejecutar(escenarios, tramos);
+
                     reloj.Stop();
 
                     tiemposParalelos.Add(
@@ -106,9 +124,13 @@ namespace SimuladorDeTiempos
                 {
                     reloj.Restart();
 
+                    resultadoParalelo =
+                        SolucionParalela.Ejecutar(escenarios, tramos);
 
                     reloj.Stop();
 
+                    tiemposParalelos.Add(
+                        reloj.Elapsed.TotalMilliseconds);
 
                     reloj.Restart();
 
@@ -128,9 +150,24 @@ namespace SimuladorDeTiempos
             double medianaSecuencial =
                 CalcularMediana(tiemposSecuenciales);
 
+            double medianaParalela =
+                CalcularMediana(tiemposParalelos);
+
+            // Calcular el speedup.
+            double speedup = medianaParalela == 0
+                ? 0
+                : medianaSecuencial / medianaParalela;
+
+            // Validar los resultados finales.
+            bool coinciden = CompararResultados(
+                resultadoSecuencial!,
+                resultadoParalelo!);
 
             Console.WriteLine("\nVALIDACIÓN");
 
+            Console.WriteLine(coinciden
+                ? "Los resultados coinciden correctamente."
+                : "ERROR: Los resultados son diferentes.");
 
             // Mostrar resultados de las entregas.
             MostrarEntregas(
@@ -145,13 +182,20 @@ namespace SimuladorDeTiempos
             // Mostrar rendimiento.
             MostrarRendimiento(
                 tiemposSecuenciales,
-                medianaSecuencial);
+                tiemposParalelos,
+                medianaSecuencial,
+                medianaParalela,
+                speedup);
         }
+
 
 
         private static void MostrarRendimiento(
         List<double> secuenciales,
-        double medianaSecuencial)
+        List<double> paralelos,
+        double medianaSecuencial,
+        double medianaParalela,
+        double speedup)
         {
             Console.WriteLine("\nRENDIMIENTO");
 
@@ -163,11 +207,28 @@ namespace SimuladorDeTiempos
                     $"Medición {i + 1}: {secuenciales[i]:F3} ms");
             }
 
+            Console.WriteLine("\nMediciones paralelas:");
+
+            for (int i = 0; i < paralelos.Count; i++)
+            {
+                Console.WriteLine(
+                    $"Medición {i + 1}: {paralelos[i]:F3} ms");
+            }
+
             Console.WriteLine(
                 $"\nMediana secuencial: {medianaSecuencial:F3} ms");
 
-             }
+            Console.WriteLine(
+                $"Mediana paralela: {medianaParalela:F3} ms");
 
+            Console.WriteLine($"Speedup: {speedup:F2} veces");
+
+            Console.WriteLine(speedup > 1
+                ? "La versión paralela fue más rápida."
+                : speedup < 1
+                    ? "La versión secuencial fue más rápida."
+                    : "Ambas versiones tuvieron el mismo rendimiento.");
+        }
 
 
         private static void MostrarEstadisticas(
@@ -254,6 +315,44 @@ namespace SimuladorDeTiempos
                     $"{r.TiempoTramo3 / 60.0:F1} min | " +
                     $"{r.TiempoTotal / 60.0:F1} min");
             }
+        }
+
+
+        private static bool CompararResultados(
+            Resultados_Ejecucion secuencial,
+            Resultados_Ejecucion paralelo)
+        {
+            var a = secuencial.Estadisticas;
+            var b = paralelo.Estadisticas;
+
+            if (a.CantidadEntregas != b.CantidadEntregas ||
+                a.SumaTotalSegundos != b.SumaTotalSegundos ||
+                a.TiempoMinimo != b.TiempoMinimo ||
+                a.TiempoMaximo != b.TiempoMaximo ||
+                a.EntregasHasta30Minutos != b.EntregasHasta30Minutos ||
+                a.EntregasMas45Minutos != b.EntregasMas45Minutos)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < secuencial.Entregas.Length; i++)
+            {
+                var x = secuencial.Entregas[i];
+                var y = paralelo.Entregas[i];
+
+                if (
+                    x.Tramo1 != y.Tramo1 ||
+                    x.Tramo2 != y.Tramo2 ||
+                    x.Tramo3 != y.Tramo3 ||
+                    x.TiempoTramo1 != y.TiempoTramo1 ||
+                    x.TiempoTramo2 != y.TiempoTramo2 ||
+                    x.TiempoTramo3 != y.TiempoTramo3)
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
     }
 }

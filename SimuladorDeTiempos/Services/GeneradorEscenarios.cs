@@ -16,7 +16,9 @@ namespace SimuladorDeTiempos.Services
                     "La cantidad debe ser mayor que cero.");
 
             var escenarios = new List<Escenarios>(cantidad);
-            var rnd = new Random(13); // Semilla fija para reproducibilidad.
+
+            //El utilizar un número de semilla puede influir en los tiempos de entrega de los paquetes.
+            var rnd = new Random(); // Semilla fija para reproducibilidad.
 
 
             for (int i = 0; i < cantidad; i++)
