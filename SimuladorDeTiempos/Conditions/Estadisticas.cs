@@ -16,5 +16,31 @@ namespace SimuladorDeTiempos.Conditions
         public int TiempoMaximo { get; private set; } = int.MinValue;
         public int EntregasHasta30Minutos { get; private set; }
         public int EntregasMas45Minutos { get; private set; }
+
+        public double CalcularPromedioSegundos()
+        {
+            if (CantidadEntregas == 0)
+                return 0;
+
+            return (double)SumaTotalSegundos / CantidadEntregas;
+        }
+
+        public double CalcularPorcentajeHasta30()
+        {
+            if (CantidadEntregas == 0)
+                return 0;
+
+            return (double)EntregasHasta30Minutos
+                / CantidadEntregas * 100;
+        }
+
+        public double CalcularPorcentajeMas45()
+        {
+            if (CantidadEntregas == 0)
+                return 0;
+
+            return (double)EntregasMas45Minutos
+                / CantidadEntregas * 100;
+        }
     }
 }
