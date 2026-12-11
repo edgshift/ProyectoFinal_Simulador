@@ -193,12 +193,12 @@ namespace SimuladorDeTiempos
             Console.WriteLine(
                 $"Entregas hasta 30 minutos: " +
                 $"{e.EntregasHasta30Minutos:N0} " +
-                $"({e.CalcularPorcentajeHasta30:F2} %)");
+                $"({e.CalcularPorcentajeHasta30():F2} %)");
 
             Console.WriteLine(
                 $"Entregas de más de 45 minutos: " +
                 $"{e.EntregasMas45Minutos:N0} " +
-                $"({e.CalcularPorcentajeMas45:F2} %)");
+                $"({e.CalcularPorcentajeMas45():F2} %)");
         }
 
 

@@ -16,11 +16,11 @@ namespace SimuladorDeTiempos.Services
                     "La cantidad debe ser mayor que cero.");
 
             var escenarios = new List<Escenarios>(cantidad);
+            var rnd = new Random(13); // Semilla fija para reproducibilidad.
+
 
             for (int i = 0; i < cantidad; i++)
             {
-                var rnd = new Random();
-
                 escenarios.Add(new Escenarios
                 {
                     EscenarioTramo1 = rnd.Next(0, 100),

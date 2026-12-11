@@ -1,4 +1,5 @@
-using SimuladorEntregas.Entity;
+using SimuladorDeTiempos.Conditions;
+using SimuladorDeTiempos.Entity;
 
 public class ResultadoEjecucion
 {
